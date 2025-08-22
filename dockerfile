@@ -6,13 +6,13 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy app code
-COPY app.py .
+# Copy application code
+COPY . /app
+COPY hf_client.py /app/hf_client.py
 
-# Streamlit config (optional)
-ENV STREAMLIT_SERVER_HEADLESS=true
-ENV STREAMLIT_SERVER_PORT=8501
-ENV STREAMLIT_SERVER_ADDRESS=0.0.0.0
+# Expose Streamlit port
+EXPOSE 8501
 
-# Correct lowercase command
-CMD ["streamlit", "run", "app.py"]
+
+# Run Streamlit app
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]

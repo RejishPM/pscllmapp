@@ -1,54 +1,29 @@
+import traceback
 import streamlit as st
-import os
-import httpx
-from openai import OpenAI
+from hf_client import HuggingFaceClient
 
-# Page setup
-st.set_page_config(page_title="AI Chat", page_icon="🤖")
-st.title("Chat with Local OpenAI")
 
-# API key input
-api_key = st.sidebar.text_input("OpenAI API Key", type="password")
-use_proxy = st.sidebar.checkbox("Use HTTP Proxy?")
-proxy_url = st.sidebar.text_input("Proxy URL (e.g. http://host:port)", value="") if use_proxy else ""
+#intilize HuggingFaceClient
+hf_client = HuggingFaceClient()
 
-# Client init
-client = None
-if api_key:
-    try:
-        if use_proxy and proxy_url:
-            http_client = httpx.Client(proxies=proxy_url)
-            client = OpenAI(api_key=api_key, http_client=http_client)
-        else:
-            client = OpenAI(api_key=api_key)
-    except Exception as e:
-        st.error(f"Failed to initialize OpenAI client: {e}")
+if hf_client:
+    # Set streamlit UI
+    st.set_page_config(page_title="PSC LLM App", page_icon=":robot_face:")
+    st.write("Ask questions and get answers powered by Mistral-7B.")
 
-# Message history
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+# Input text box
+user_input = st.text_area("Enter your question:", height=100)
 
-# Display history
-for msg in st.session_state.messages:
-    st.chat_message(msg["role"]).write(msg["content"])
-
-# Chat input & streaming
-if prompt := st.chat_input("Type your message..."):
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    st.chat_message("user").write(prompt)
-
-    if not client:
-        st.error("API key (and proxy if needed) required.")
-        st.stop()
-
-    with st.chat_message("assistant"):
-        try:
-            response_stream = client.chat.completions.create(
-                model="gpt-4o",
-                messages=st.session_state.messages,
-                stream=True
-            )
-            answer = st.write_stream(response_stream)
-            st.session_state.messages.append({"role": "assistant", "content": answer})
-        except Exception as e:
-            st.error(f"Error: {e}")
+if st.button("Get Answer"):
+    if user_input.strip():
+        with st.spinner("Thinking..."):
+            try:
+                result = hf_client.query({"inputs": user_input})              # Check if result is a list and contains 'generated_text'
+                answer = result[0]["generated_text"]             
+                st.success(answer)
+            except Exception as e:
+                st.error(f"Error: {str(e)}")
+                st.error(f"Error details: {repr(e)}")
+                st.code(traceback.format_exc())
+    else:
+        st.warning("Please enter a question before submitting.")
