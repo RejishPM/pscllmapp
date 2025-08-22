@@ -3,7 +3,7 @@ import streamlit as st
 from hf_client import HuggingFaceClient
 
 
-#intilize HuggingFaceClient something like this
+#intilize HuggingFaceClient something like this 
 hf_client = HuggingFaceClient()
 
 if hf_client:

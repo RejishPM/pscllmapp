@@ -14,5 +14,5 @@ COPY hf_client.py /app/hf_client.py
 EXPOSE 8501
 
 
-# Run Streamlit app
+# Run Streamlit app 
 CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]
